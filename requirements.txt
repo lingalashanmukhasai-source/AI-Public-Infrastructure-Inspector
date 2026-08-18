@@ -1,0 +1,6 @@
+flask
+opencv-python
+pillow
+ultralytics
+pandas
+Werkzeug

@@ -1,0 +1,4 @@
+AI Public Infrastructure Inspector
+=================================
+Latitude: 17.3934
+Longitude: 78.4706

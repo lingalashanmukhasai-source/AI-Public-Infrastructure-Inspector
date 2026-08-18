@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Public Infrastructure Inspector</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #07111f,
+                    #102a43,
+                    #07111f
+                );
+
+            color: white;
+
+            padding: 20px;
+        }
+
+        .container {
+
+            width: 100%;
+            max-width: 1150px;
+
+            margin: auto;
+        }
+
+        /* =====================================================
+           LOGIN / REGISTER
+        ===================================================== */
+
+        .auth-container {
+
+            min-height: 90vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+        .auth-card {
+
+            width: 100%;
+            max-width: 430px;
+
+            background:
+                rgba(255,255,255,0.09);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.15);
+
+            backdrop-filter: blur(15px);
+
+            border-radius: 20px;
+
+            padding: 35px;
+
+            box-shadow:
+                0 20px 50px
+                rgba(0,0,0,0.35);
+        }
+
+        .logo {
+
+            text-align: center;
+
+            font-size: 42px;
+
+            margin-bottom: 10px;
+        }
+
+        .auth-card h1 {
+
+            text-align: center;
+
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+
+            text-align: center;
+
+            color: #b8c7d9;
+
+            margin-bottom: 30px;
+        }
+
+        label {
+
+            display: block;
+
+            margin-bottom: 7px;
+
+            font-weight: bold;
+        }
+
+        input {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border-radius: 10px;
+
+            border:
+                1px solid
+                #53657a;
+
+            background: #0c1b2c;
+
+            color: white;
+
+            font-size: 16px;
+
+            margin-bottom: 18px;
+
+            outline: none;
+        }
+
+        input:focus {
+
+            border-color: #39a9ff;
+        }
+
+        button {
+
+            width: 100%;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 14px;
+
+            background: #168cff;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        button:hover {
+
+            background: #0875dd;
+        }
+
+        .secondary-button {
+
+            background: #263b52;
+
+            margin-top: 10px;
+        }
+
+        .message {
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            display: none;
+
+            line-height: 1.5;
+        }
+
+        .message.success {
+
+            display: block;
+
+            background:
+                rgba(30,180,90,0.18);
+
+            border:
+                1px solid
+                #32c878;
+        }
+
+        .message.error {
+
+            display: block;
+
+            background:
+                rgba(240,70,70,0.18);
+
+            border:
+                1px solid
+                #ff6262;
+        }
+
+        .switch {
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            color: #bdcde0;
+        }
+
+        .switch a {
+
+            color: #4db2ff;
+
+            cursor: pointer;
+
+            font-weight: bold;
+        }
+
+        /* =====================================================
+           DASHBOARD
+        ===================================================== */
+
+        .dashboard {
+
+            display: none;
+        }
+
+        .topbar {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin-bottom: 25px;
+
+            padding: 18px 22px;
+
+            background:
+                rgba(255,255,255,0.08);
+
+            border-radius: 15px;
+
+            border:
+                1px solid
+                rgba(255,255,255,0.1);
+        }
+
+        .topbar h1 {
+
+            font-size: 24px;
+        }
+
+        .welcome {
+
+            color: #9fb2c8;
+
+            margin-top: 5px;
+        }
+
+        .logout {
+
+            width: auto;
+
+            padding:
+                10px 18px;
+
+            background: #dc3545;
+        }
+
+        .logout:hover {
+
+            background: #bb2534;
+        }
+
+        .main-card {
+
+            background:
+                rgba(255,255,255,0.08);
+
+            border:
+                1px solid
+                rgba(255,255,255,0.12);
+
+            border-radius: 20px;
+
+            padding: 25px;
+
+            margin-bottom: 25px;
+        }
+
+        .main-card h2 {
+
+            margin-bottom: 8px;
+        }
+
+        .description {
+
+            color: #b5c4d4;
+
+            margin-bottom: 20px;
+
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           CAMERA
+        ===================================================== */
+
+        .camera-area {
+
+            border:
+                2px dashed
+                #45647e;
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            text-align: center;
+
+            margin-bottom: 20px;
+        }
+
+        .camera-icon {
+
+            font-size: 50px;
+
+            margin-bottom: 10px;
+        }
+
+        .camera-help {
+
+            color: #9db0c4;
+
+            margin-bottom: 20px;
+
+            line-height: 1.5;
+        }
+
+        .file-input {
+
+            background: transparent;
+
+            border: none;
+
+            padding: 5px;
+
+            margin: 0;
+        }
+
+        .preview {
+
+            display: none;
+
+            width: 100%;
+
+            max-width: 500px;
+
+            max-height: 350px;
+
+            object-fit: contain;
+
+            margin:
+                20px auto 0;
+
+            border-radius: 12px;
+
+            border:
+                1px solid
+                rgba(255,255,255,0.2);
+        }
+
+        /* =====================================================
+           LOCATION
+        ===================================================== */
+
+        .location-box {
+
+            background:
+                rgba(0,0,0,0.15);
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            margin-bottom: 20px;
+        }
+
+        .location-status {
+
+            margin-top: 12px;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            background:
+                rgba(255,255,255,0.05);
+
+            color: #c5d3e0;
+
+            line-height: 1.5;
+        }
+
+        .location-button {
+
+            background: #16a085;
+        }
+
+        .location-button:hover {
+
+            background: #11856e;
+        }
+
+        .analyze-button {
+
+            background: #8e44ad;
+
+            margin-top: 10px;
+        }
+
+        .analyze-button:hover {
+
+            background: #713689;
+        }
+
+        /* =====================================================
+           LOADING
+        ===================================================== */
+
+        .loading {
+
+            display: none;
+
+            text-align: center;
+
+            padding: 18px;
+
+            color: #79c4ff;
+        }
+
+        .spinner {
+
+            display: inline-block;
+
+            width: 22px;
+
+            height: 22px;
+
+            border:
+                3px solid
+                rgba(255,255,255,0.2);
+
+            border-top-color: #79c4ff;
+
+            border-radius: 50%;
+
+            animation:
+                spin 0.8s linear infinite;
+
+            vertical-align: middle;
+
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+        /* =====================================================
+           RESULT
+        ===================================================== */
+
+        #resultSection {
+
+            display: none;
+        }
+
+        .result-box {
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            background:
+                rgba(255,255,255,0.06);
+        }
+
+        .result-row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 13px 0;
+
+            border-bottom:
+                1px solid
+                rgba(255,255,255,0.1);
+        }
+
+        .result-row:last-child {
+
+            border-bottom: none;
+        }
+
+        .result-label {
+
+            color: #9eb0c2;
+        }
+
+        .result-value {
+
+            text-align: right;
+
+            font-weight: bold;
+
+            word-break: break-word;
+        }
+
+        /* =====================================================
+           DETECTION CARDS
+        ===================================================== */
+
+        .detection-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+
+            margin-top: 20px;
+        }
+
+        .detection-card {
+
+            background:
+                rgba(0,0,0,0.16);
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            border:
+                1px solid
+                rgba(255,255,255,0.08);
+        }
+
+        .detection-card h3 {
+
+            margin-bottom: 8px;
+
+            font-size: 19px;
+        }
+
+        .detection-description {
+
+            color: #9fb1c4;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            margin-bottom: 15px;
+        }
+
+        .count-badge {
+
+            display: inline-block;
+
+            padding:
+                5px 10px;
+
+            border-radius: 20px;
+
+            background:
+                rgba(22,140,255,0.18);
+
+            border:
+                1px solid
+                rgba(22,140,255,0.4);
+
+            margin-bottom: 12px;
+
+            font-weight: bold;
+        }
+
+        .damage-badge {
+
+            background:
+                rgba(220,53,69,0.18);
+
+            border:
+                1px solid
+                rgba(220,53,69,0.45);
+        }
+
+        .object-list {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 9px;
+        }
+
+        .object-item {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 10px 12px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(255,255,255,0.06);
+        }
+
+        .object-name {
+
+            font-weight: bold;
+        }
+
+        .confidence {
+
+            color: #8ed1ff;
+
+            font-size: 13px;
+
+            white-space: nowrap;
+        }
+
+        .damage-item .confidence {
+
+            color: #ff9a9a;
+        }
+
+        .empty-detection {
+
+            padding: 13px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(255,255,255,0.04);
+
+            color: #aab9c8;
+
+            line-height: 1.5;
+        }
+
+        .damage-status {
+
+            margin-top: 12px;
+
+            padding: 10px;
+
+            border-radius: 8px;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+            color: #b8c8d8;
+
+            background:
+                rgba(255,255,255,0.04);
+        }
+
+        /* =====================================================
+           MAP
+        ===================================================== */
+
+        .map {
+
+            height: 420px;
+
+            border-radius: 15px;
+
+            margin-top: 20px;
+
+            overflow: hidden;
+        }
+
+        .no-location {
+
+            padding: 20px;
+
+            background:
+                rgba(255,180,0,0.1);
+
+            border:
+                1px solid
+                rgba(255,180,0,0.4);
+
+            border-radius: 10px;
+
+            line-height: 1.6;
+
+            margin-top: 15px;
+        }
+
+        .accuracy {
+
+            color: #9eb0c2;
+
+            font-size: 14px;
+
+            margin-top: 5px;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 750px) {
+
+            .detection-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            body {
+
+                padding: 10px;
+            }
+
+            .auth-card {
+
+                padding: 25px;
+            }
+
+            .topbar {
+
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+            .logout {
+
+                width: 100%;
+            }
+
+            .result-row {
+
+                flex-direction: column;
+
+                gap: 5px;
+            }
+
+            .result-value {
+
+                text-align: left;
+            }
+
+            .map {
+
+                height: 330px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- =====================================================
+         LOGIN
+    ====================================================== -->
+
+    <div
+        id="loginPage"
+        class="auth-container"
+    >
+
+        <div class="auth-card">
+
+            <div class="logo">
+                🛰️
+            </div>
+
+            <h1>
+                AI Public Inspector
+            </h1>
+
+            <p class="subtitle">
+                Login to inspect public infrastructure
+            </p>
+
+            <form id="loginForm">
+
+                <label for="loginUsername">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="loginUsername"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    Login
+                </button>
+
+            </form>
+
+            <div
+                id="loginMessage"
+                class="message"
+            ></div>
+
+            <div class="switch">
+
+                Don't have an account?
+
+                <a onclick="showRegister()">
+                    Register
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REGISTER
+    ====================================================== -->
+
+    <div
+        id="registerPage"
+        class="auth-container"
+        style="display: none;"
+    >
+
+        <div class="auth-card">
+
+            <div class="logo">
+                🛰️
+            </div>
+
+            <h1>
+                Create Account
+            </h1>
+
+            <p class="subtitle">
+                Register for AI Public Inspector
+            </p>
+
+            <form id="registerForm">
+
+                <label for="registerUsername">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="registerUsername"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="registerPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Choose a password"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit">
+                    Register
+                </button>
+
+            </form>
+
+            <div
+                id="registerMessage"
+                class="message"
+            ></div>
+
+            <div class="switch">
+
+                Already have an account?
+
+                <a onclick="showLogin()">
+                    Login
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DASHBOARD
+    ====================================================== -->
+
+    <div
+        id="dashboard"
+        class="dashboard"
+    >
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>
+                    🛰️ AI Public Infrastructure Inspector
+                </h1>
+
+                <div
+                    class="welcome"
+                    id="welcomeText"
+                ></div>
+
+            </div>
+
+            <button
+                class="logout"
+                onclick="logout()"
+            >
+                Logout
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             IMAGE INSPECTION
+        ================================================== -->
+
+        <div class="main-card">
+
+            <h2>
+                📷 Infrastructure Image Inspector
+            </h2>
+
+            <p class="description">
+
+                Upload an image or capture a new photo.
+                The AI will analyze the image for objects
+                and possible damaged infrastructure. The
+                application also checks for GPS EXIF data
+                and can use your current device location
+                when you give browser permission.
+
+            </p>
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-area">
+
+                <div class="camera-icon">
+                    📷
+                </div>
+
+                <h3>
+                    Capture or Upload Image
+                </h3>
+
+                <p class="camera-help">
+
+                    On a mobile device, the camera can be
+                    opened using the button below. On a
+                    computer, select an image file.
+
+                </p>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    class="file-input"
+                    accept="image/*"
+                    capture="environment"
+                >
+
+                <img
+                    id="imagePreview"
+                    class="preview"
+                    alt="Selected image preview"
+                >
+
+            </div>
+
+
+            <!-- CURRENT LOCATION -->
+
+            <div class="location-box">
+
+                <h3>
+                    📍 Current Device Location
+                </h3>
+
+                <p class="camera-help">
+
+                    If the image came from WhatsApp,
+                    Instagram, a screenshot, download,
+                    or another process that removed EXIF,
+                    the original GPS may not be available.
+
+                </p>
+
+                <button
+                    type="button"
+                    class="location-button"
+                    onclick="getCurrentLocation()"
+                >
+                    📍 Get Current Location
+                </button>
+
+                <div
+                    id="locationStatus"
+                    class="location-status"
+                >
+                    Current location has not been requested.
+                </div>
+
+            </div>
+
+
+            <!-- ANALYZE -->
+
+            <button
+                type="button"
+                class="analyze-button"
+                onclick="analyzeImage()"
+            >
+                🔍 Analyze Image
+            </button>
+
+            <div
+                id="loading"
+                class="loading"
+            >
+                <span class="spinner"></span>
+                AI is analyzing the image...
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             RESULT
+        ================================================== -->
+
+        <div
+            id="resultSection"
+            class="main-card"
+        >
+
+            <h2>
+                📊 Inspection Result
+            </h2>
+
+            <div
+                id="resultContent"
+                class="result-box"
+            ></div>
+
+            <!-- =================================================
+                 OBJECT + DAMAGE DETECTION
+            ================================================== -->
+
+            <div
+                id="detectionGrid"
+                class="detection-grid"
+            >
+
+                <!-- OBJECTS -->
+
+                <div class="detection-card">
+
+                    <h3>
+                        🔎 Detected Objects
+                    </h3>
+
+                    <p class="detection-description">
+
+                        Objects recognized by the general
+                        object detection model.
+
+                    </p>
+
+                    <div
+                        id="objectCount"
+                        class="count-badge"
+                    >
+                        Objects: 0
+                    </div>
+
+                    <div
+                        id="objectList"
+                        class="object-list"
+                    ></div>
+
+                </div>
+
+
+                <!-- DAMAGE -->
+
+                <div class="detection-card">
+
+                    <h3>
+                        ⚠️ Damaged Objects
+                    </h3>
+
+                    <p class="detection-description">
+
+                        Possible damaged infrastructure
+                        detected by the damage detection model.
+
+                    </p>
+
+                    <div
+                        id="damageCount"
+                        class="count-badge damage-badge"
+                    >
+                        Damage: 0
+                    </div>
+
+                    <div
+                        id="damageList"
+                        class="object-list"
+                    ></div>
+
+                    <div
+                        id="damageStatus"
+                        class="damage-status"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MAP -->
+
+            <div
+                id="map"
+                class="map"
+            ></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     LEAFLET JAVASCRIPT
+========================================================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+></script>
+
+
+<script>
+
+    // ========================================================
+    // GLOBAL VARIABLES
+    // ========================================================
+
+    let currentLatitude = null;
+
+    let currentLongitude = null;
+
+    let currentAccuracy = null;
+
+    let map = null;
+
+    let marker = null;
+
+
+    // ========================================================
+    // SERVER DATA
+    // ========================================================
+
+    const serverPage =
+        "{{ page|default('login') }}";
+
+    const serverUsername =
+        "{{ username|default('')|e }}";
+
+
+    // ========================================================
+    // PAGE INITIALIZATION
+    // ========================================================
+
+    window.addEventListener(
+        "DOMContentLoaded",
+        function() {
+
+            if (serverPage === "dashboard") {
+
+                showDashboard();
+
+            }
+            else if (serverPage === "register") {
+
+                showRegister();
+
+            }
+            else {
+
+                showLogin();
+
+            }
+
+
+            const imageInput =
+                document.getElementById(
+                    "imageInput"
+                );
+
+
+            imageInput.addEventListener(
+                "change",
+                function() {
+
+                    const file =
+                        this.files[0];
+
+                    const preview =
+                        document.getElementById(
+                            "imagePreview"
+                        );
+
+                    if (!file) {
+
+                        preview.style.display =
+                            "none";
+
+                        return;
+                    }
+
+                    const objectURL =
+                        URL.createObjectURL(
+                            file
+                        );
+
+                    preview.src =
+                        objectURL;
+
+                    preview.style.display =
+                        "block";
+
+                }
+            );
+
+        }
+    );
+
+
+    // ========================================================
+    // SHOW LOGIN
+    // ========================================================
+
+    function showLogin() {
+
+        document.getElementById(
+            "loginPage"
+        ).style.display = "flex";
+
+        document.getElementById(
+            "registerPage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "dashboard"
+        ).style.display = "none";
+
+        clearMessage(
+            "loginMessage"
+        );
+
+        clearMessage(
+            "registerMessage"
+        );
+    }
+
+
+    // ========================================================
+    // SHOW REGISTER
+    // ========================================================
+
+    function showRegister() {
+
+        document.getElementById(
+            "loginPage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "registerPage"
+        ).style.display = "flex";
+
+        document.getElementById(
+            "dashboard"
+        ).style.display = "none";
+
+        clearMessage(
+            "loginMessage"
+        );
+
+        clearMessage(
+            "registerMessage"
+        );
+    }
+
+
+    // ========================================================
+    // SHOW DASHBOARD
+    // ========================================================
+
+    function showDashboard() {
+
+        document.getElementById(
+            "loginPage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "registerPage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "dashboard"
+        ).style.display = "block";
+
+        document.getElementById(
+            "welcomeText"
+        ).textContent =
+            serverUsername
+                ? "Logged in as: " + serverUsername
+                : "Welcome";
+    }
+
+
+    // ========================================================
+    // MESSAGE
+    // ========================================================
+
+    function showMessage(
+        elementId,
+        text,
+        type
+    ) {
+
+        const element =
+            document.getElementById(
+                elementId
+            );
+
+        element.textContent =
+            text;
+
+        element.className =
+            "message " + type;
+    }
+
+
+    function clearMessage(
+        elementId
+    ) {
+
+        const element =
+            document.getElementById(
+                elementId
+            );
+
+        if (!element) {
+            return;
+        }
+
+        element.textContent =
+            "";
+
+        element.className =
+            "message";
+    }
+
+
+    // ========================================================
+    // REGISTER
+    // ========================================================
+
+    document.getElementById(
+        "registerForm"
+    ).addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document.getElementById(
+                    "registerUsername"
+                ).value.trim();
+
+            const password =
+                document.getElementById(
+                    "registerPassword"
+                ).value;
+
+
+            if (!username || !password) {
+
+                showMessage(
+                    "registerMessage",
+                    "Please enter username and password.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/register",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                username: username,
+                                password: password
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.success) {
+
+                    showMessage(
+                        "registerMessage",
+                        data.message,
+                        "success"
+                    );
+
+
+                    document.getElementById(
+                        "registerForm"
+                    ).reset();
+
+
+                    setTimeout(
+                        function() {
+
+                            showLogin();
+
+                        },
+                        1200
+                    );
+
+                }
+                else {
+
+                    showMessage(
+                        "registerMessage",
+                        data.message,
+                        "error"
+                    );
+                }
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Register error:",
+                    error
+                );
+
+                showMessage(
+                    "registerMessage",
+                    "Could not connect to Flask server.",
+                    "error"
+                );
+            }
+
+        }
+    );
+
+
+    // ========================================================
+    // LOGIN
+    // ========================================================
+
+    document.getElementById(
+        "loginForm"
+    ).addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const username =
+                document.getElementById(
+                    "loginUsername"
+                ).value.trim();
+
+            const password =
+                document.getElementById(
+                    "loginPassword"
+                ).value;
+
+
+            if (!username || !password) {
+
+                showMessage(
+                    "loginMessage",
+                    "Please enter username and password.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/login",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                username: username,
+                                password: password
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.success) {
+
+                    showMessage(
+                        "loginMessage",
+                        "Login successful. Opening dashboard...",
+                        "success"
+                    );
+
+
+                    setTimeout(
+                        function() {
+
+                            window.location.href =
+                                "/";
+
+                        },
+                        700
+                    );
+
+                }
+                else {
+
+                    showMessage(
+                        "loginMessage",
+                        data.message,
+                        "error"
+                    );
+                }
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Login error:",
+                    error
+                );
+
+                showMessage(
+                    "loginMessage",
+                    "Could not connect to Flask server.",
+                    "error"
+                );
+            }
+
+        }
+    );
+
+
+    // ========================================================
+    // LOGOUT
+    // ========================================================
+
+    function logout() {
+
+        window.location.href =
+            "/logout";
+    }
+
+
+    // ========================================================
+    // GET CURRENT DEVICE LOCATION
+    // ========================================================
+
+    function getCurrentLocation() {
+
+        const status =
+            document.getElementById(
+                "locationStatus"
+            );
+
+
+        if (!navigator.geolocation) {
+
+            status.textContent =
+                "❌ Geolocation is not supported by this browser.";
+
+            return;
+        }
+
+
+        status.textContent =
+            "⏳ Requesting location permission...";
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                currentLatitude =
+                    position.coords.latitude;
+
+                currentLongitude =
+                    position.coords.longitude;
+
+                currentAccuracy =
+                    position.coords.accuracy;
+
+
+                status.innerHTML =
+                    "✅ Current location detected.<br>" +
+
+                    "Latitude: " +
+                    currentLatitude.toFixed(6) +
+
+                    "<br>" +
+
+                    "Longitude: " +
+                    currentLongitude.toFixed(6) +
+
+                    "<br>" +
+
+                    "Accuracy: approximately " +
+                    Math.round(
+                        currentAccuracy
+                    ) +
+                    " meters.";
+
+            },
+
+            function(error) {
+
+                currentLatitude = null;
+
+                currentLongitude = null;
+
+                currentAccuracy = null;
+
+
+                if (error.code === 1) {
+
+                    status.textContent =
+                        "❌ Location permission was denied. " +
+                        "Please allow location access in your browser.";
+
+                }
+                else if (error.code === 2) {
+
+                    status.textContent =
+                        "❌ Your device location is currently unavailable.";
+
+                }
+                else if (error.code === 3) {
+
+                    status.textContent =
+                        "❌ Location request timed out. Try again.";
+
+                }
+                else {
+
+                    status.textContent =
+                        "❌ Unable to obtain current location.";
+                }
+
+            },
+
+            {
+
+                enableHighAccuracy: true,
+
+                timeout: 20000,
+
+                maximumAge: 0
+
+            }
+
+        );
+
+    }
+
+
+    // ========================================================
+    // ANALYZE IMAGE
+    // ========================================================
+
+    async function analyzeImage() {
+
+        const imageInput =
+            document.getElementById(
+                "imageInput"
+            );
+
+        const loading =
+            document.getElementById(
+                "loading"
+            );
+
+        const resultSection =
+            document.getElementById(
+                "resultSection"
+            );
+
+
+        if (!imageInput.files.length) {
+
+            alert(
+                "Please capture or select an image first."
+            );
+
+            return;
+        }
+
+
+        const file =
+            imageInput.files[0];
+
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "image",
+            file
+        );
+
+
+        // Add device GPS if available
+
+        if (
+            currentLatitude !== null &&
+            currentLongitude !== null
+        ) {
+
+            formData.append(
+                "latitude",
+                currentLatitude
+            );
+
+            formData.append(
+                "longitude",
+                currentLongitude
+            );
+
+            formData.append(
+                "accuracy",
+                currentAccuracy
+            );
+        }
+
+
+        loading.style.display =
+            "block";
+
+        resultSection.style.display =
+            "none";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/analyze",
+                    {
+                        method: "POST",
+
+                        body: formData
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            loading.style.display =
+                "none";
+
+
+            if (!data.success) {
+
+                alert(
+                    data.message ||
+                    "Analysis failed."
+                );
+
+                return;
+            }
+
+
+            displayResult(
+                data
+            );
+
+
+            resultSection.style.display =
+                "block";
+
+
+            resultSection.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+        catch (error) {
+
+            loading.style.display =
+                "none";
+
+            console.error(
+                "Analysis error:",
+                error
+            );
+
+            alert(
+                "Could not connect to Flask server."
+            );
+        }
+
+    }
+
+
+    // ========================================================
+    // DISPLAY COMPLETE RESULT
+    // ========================================================
+
+    function displayResult(data) {
+
+        const resultContent =
+            document.getElementById(
+                "resultContent"
+            );
+
+
+        let html = "";
+
+
+        // ----------------------------------------------------
+        // IMAGE
+        // ----------------------------------------------------
+
+        html += `
+            <div class="result-row">
+
+                <span class="result-label">
+                    Image
+                </span>
+
+                <span class="result-value">
+                    ${escapeHtml(data.filename)}
+                </span>
+
+            </div>
+        `;
+
+
+        // ----------------------------------------------------
+        // LOCATION SOURCE
+        // ----------------------------------------------------
+
+        html += `
+            <div class="result-row">
+
+                <span class="result-label">
+                    Location Source
+                </span>
+
+                <span class="result-value">
+                    ${escapeHtml(data.source)}
+                </span>
+
+            </div>
+        `;
+
+
+        // ----------------------------------------------------
+        // LOCATION MESSAGE
+        // ----------------------------------------------------
+
+        html += `
+            <div class="result-row">
+
+                <span class="result-label">
+                    Location Status
+                </span>
+
+                <span class="result-value">
+                    ${escapeHtml(data.message)}
+                </span>
+
+            </div>
+        `;
+
+
+        // ----------------------------------------------------
+        // GPS
+        // ----------------------------------------------------
+
+        if (data.location_available) {
+
+            html += `
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Latitude
+                    </span>
+
+                    <span class="result-value">
+                        ${Number(data.latitude).toFixed(6)}
+                    </span>
+
+                </div>
+            `;
+
+
+            html += `
+                <div class="result-row">
+
+                    <span class="result-label">
+                        Longitude
+                    </span>
+
+                    <span class="result-value">
+                        ${Number(data.longitude).toFixed(6)}
+                    </span>
+
+                </div>
+            `;
+
+
+            if (data.accuracy) {
+
+                html += `
+                    <div class="accuracy">
+
+                        Current GPS accuracy:
+                        approximately
+                        ${Math.round(data.accuracy)}
+                        meters.
+
+                    </div>
+                `;
+            }
+
+        }
+        else {
+
+            html += `
+                <div class="no-location">
+
+                    📍 <strong>No usable location found.</strong>
+
+                    <br><br>
+
+                    The image does not contain GPS EXIF
+                    information and no current device
+                    GPS location was supplied.
+
+                    <br><br>
+
+                    Try clicking
+                    <strong>
+                        "Get Current Location"
+                    </strong>
+                    before analyzing the image.
+
+                </div>
+            `;
+        }
+
+
+        resultContent.innerHTML =
+            html;
+
+
+        // ----------------------------------------------------
+        // OBJECT DETECTION
+        // ----------------------------------------------------
+
+        displayObjects(
+            data.objects || [],
+            data.object_count || 0
+        );
+
+
+        // ----------------------------------------------------
+        // DAMAGE DETECTION
+        // ----------------------------------------------------
+
+        displayDamage(
+            data.damaged_objects || [],
+            data.damage_count || 0,
+            data.damage_model_available || false,
+            data.detection_message || ""
+        );
+
+
+        // ----------------------------------------------------
+        // MAP
+        // ----------------------------------------------------
+
+        if (data.location_available) {
+
+            showMap(
+                Number(data.latitude),
+                Number(data.longitude)
+            );
+
+        }
+        else {
+
+            document.getElementById(
+                "map"
+            ).style.display = "none";
+        }
+
+    }
+
+
+    // ========================================================
+    // DISPLAY OBJECTS
+    // ========================================================
+
+    function displayObjects(
+        objects,
+        count
+    ) {
+
+        const countElement =
+            document.getElementById(
+                "objectCount"
+            );
+
+        const listElement =
+            document.getElementById(
+                "objectList"
+            );
+
+
+        countElement.textContent =
+            "Objects: " + count;
+
+
+        if (!objects.length) {
+
+            listElement.innerHTML = `
+                <div class="empty-detection">
+
+                    No objects were detected
+                    above the confidence threshold.
+
+                </div>
+            `;
+
+            return;
+        }
+
+
+        let html = "";
+
+
+        objects.forEach(
+            function(object) {
+
+                html += `
+                    <div class="object-item">
+
+                        <span class="object-name">
+
+                            ${escapeHtml(
+                                object.name
+                            )}
+
+                        </span>
+
+                        <span class="confidence">
+
+                            ${Number(
+                                object.confidence
+                            ).toFixed(1)}%
+
+                        </span>
+
+                    </div>
+                `;
+
+            }
+        );
+
+
+        listElement.innerHTML =
+            html;
+    }
+
+
+    // ========================================================
+    // DISPLAY DAMAGE
+    // ========================================================
+
+    function displayDamage(
+        damagedObjects,
+        count,
+        modelAvailable,
+        message
+    ) {
+
+        const countElement =
+            document.getElementById(
+                "damageCount"
+            );
+
+        const listElement =
+            document.getElementById(
+                "damageList"
+            );
+
+        const statusElement =
+            document.getElementById(
+                "damageStatus"
+            );
+
+
+        countElement.textContent =
+            "Damage: " + count;
+
+
+        if (!modelAvailable) {
+
+            listElement.innerHTML = `
+                <div class="empty-detection">
+
+                    ⚠️ Damage detection model
+                    is not installed.
+
+                </div>
+            `;
+
+            statusElement.textContent =
+                message ||
+                "Add a trained damage_model.pt file to activate damage detection.";
+
+            return;
+        }
+
+
+        if (!damagedObjects.length) {
+
+            listElement.innerHTML = `
+                <div class="empty-detection">
+
+                    ✅ No damaged objects were detected
+                    above the confidence threshold.
+
+                </div>
+            `;
+
+        }
+        else {
+
+            let html = "";
+
+
+            damagedObjects.forEach(
+                function(object) {
+
+                    html += `
+                        <div class="object-item damage-item">
+
+                            <span class="object-name">
+
+                                ⚠️
+                                ${escapeHtml(
+                                    object.name
+                                )}
+
+                            </span>
+
+                            <span class="confidence">
+
+                                ${Number(
+                                    object.confidence
+                                ).toFixed(1)}%
+
+                            </span>
+
+                        </div>
+                    `;
+
+                }
+            );
+
+
+            listElement.innerHTML =
+                html;
+        }
+
+
+        statusElement.textContent =
+            message ||
+            "Damage detection completed.";
+    }
+
+
+    // ========================================================
+    // SHOW MAP
+    // ========================================================
+
+    function showMap(
+        latitude,
+        longitude
+    ) {
+
+        const mapElement =
+            document.getElementById(
+                "map"
+            );
+
+
+        mapElement.style.display =
+            "block";
+
+
+        if (map === null) {
+
+            map =
+                L.map(
+                    "map"
+                ).setView(
+                    [
+                        latitude,
+                        longitude
+                    ],
+                    16
+                );
+
+
+            L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    maxZoom: 19,
+
+                    attribution:
+                        "&copy; OpenStreetMap contributors"
+                }
+            ).addTo(map);
+
+        }
+        else {
+
+            map.setView(
+                [
+                    latitude,
+                    longitude
+                ],
+                16
+            );
+        }
+
+
+        if (marker !== null) {
+
+            marker.remove();
+        }
+
+
+        marker =
+            L.marker(
+                [
+                    latitude,
+                    longitude
+                ]
+            )
+            .addTo(map)
+            .bindPopup(
+                "<b>Detected Location</b><br>" +
+                "Latitude: " +
+                latitude.toFixed(6) +
+                "<br>" +
+                "Longitude: " +
+                longitude.toFixed(6)
+            )
+            .openPopup();
+
+
+        setTimeout(
+            function() {
+
+                map.invalidateSize();
+
+            },
+            200
+        );
+
+    }
+
+
+    // ========================================================
+    // HTML ESCAPE
+    // ========================================================
+
+    function escapeHtml(value) {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+
+        div.textContent =
+            value === undefined ||
+            value === null
+                ? ""
+                : String(value);
+
+
+        return div.innerHTML;
+    }
+
+</script>
+
+
+</body>
+
+</html>

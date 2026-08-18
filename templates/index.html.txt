@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Public Infrastructure Inspector</title>
+</head>
+<body>
+    <h1>AI Public Infrastructure Inspector</h1>
+
+    <p>Welcome to my AI Project.</p>
+
+</body>
+</html>
